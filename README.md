@@ -1,5 +1,7 @@
 # Percursos com acessibilidade urbana
 
+**Navegação** · [Rodar](#rodar) · [Uso](#uso) · [Google Maps](#google-maps) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
+
 Priorize percursos a pé com base em rampas, travessias e condições observadas das calçadas.
 
 ## Rodar
@@ -41,3 +43,13 @@ Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Conteú
 ## Novo recurso
 
 Com `diagnostico: true`, consolida tipos de barreiras e percursos sem impedimentos registrados. Trata-se de anotações cadastradas; não garante acessibilidade real do percurso.
+
+## Código e roteiro de estudo
+
+Como testar o tratamento de uma observação incompleta sobre a acessibilidade de uma calçada? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
+
+Mantido por [João Junior](https://github.com/juniordev830).
+
+## Privacidade das rotas
+
+Consulte [tratamento de localização](docs/PRIVACIDADE_LOCALIZACAO.md) antes de usar endereços reais ou publicar relatórios.
