@@ -50,7 +50,7 @@ def busca(local):
     return _url("search/", {"query": texto(local)})
 
 
-def run(data):
+def run(data, *, incluir_links=True):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     registros = data.get("percursos")
@@ -58,7 +58,8 @@ def run(data):
         not isinstance(item, dict) for item in registros
     ):
         raise ValueError("Informe até 30 percursos como objetos.")
-    origem, destino = texto(data["origem"]), texto(data["destino"])
+    if incluir_links:
+        origem, destino = texto(data["origem"]), texto(data["destino"])
     percursos = []
     nomes = set()
     for item in registros:
@@ -75,11 +76,16 @@ def run(data):
         for bar in barreiras_registradas:
             if type(bar["impeditiva"]) is not bool:
                 raise ValueError("impeditiva precisa ser verdadeiro ou falso.")
-            barreiras.append({"local": texto(bar["local"]), "tipo": texto(bar["tipo"]),
-                              "impeditiva": bar["impeditiva"], "google_maps": busca(bar["local"])})
-        percursos.append({"nome": nome, "barreiras": barreiras,
-                          "impeditivas": sum(b["impeditiva"] for b in barreiras),
-                          "google_maps": rota(origem, destino, "a-pe", textos(item["paradas"]))})
+            registro = {"local": texto(bar["local"]), "tipo": texto(bar["tipo"]),
+                        "impeditiva": bar["impeditiva"]}
+            if incluir_links:
+                registro["google_maps"] = busca(registro["local"])
+            barreiras.append(registro)
+        percurso = {"nome": nome, "barreiras": barreiras,
+                    "impeditivas": sum(b["impeditiva"] for b in barreiras)}
+        if incluir_links:
+            percurso["google_maps"] = rota(origem, destino, "a-pe", textos(item["paradas"]))
+        percursos.append(percurso)
     percursos.sort(key=lambda item: (item["impeditivas"], len(item["barreiras"]), item["nome"]))
     resultado = {"percursos": percursos,
                  "menos_barreiras_registradas": percursos[0]["nome"] if percursos else None}
@@ -127,6 +133,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     parser.add_argument("--csv", action="store_true", help="Exportar as barreiras observadas em cada percurso em CSV")
+    parser.add_argument("--sem-links", action="store_true",
+                        help="Omitir links de mapas sem exigir origem, destino ou paradas")
     args = parser.parse_args()
 
     try:
@@ -142,7 +150,7 @@ def main():
         )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data)
+        result = run(data, incluir_links=not args.sem_links)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
@@ -150,7 +158,7 @@ def main():
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv:
-        escrever_csv(result, sys.stdout)
+        escrever_csv(result, sys.stdout, incluir_links=not args.sem_links)
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 
