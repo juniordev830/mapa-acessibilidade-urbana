@@ -53,3 +53,8 @@ Mantido por [João Junior](https://github.com/juniordev830).
 ## Privacidade das rotas
 
 Consulte [tratamento de localização](docs/PRIVACIDADE_LOCALIZACAO.md) antes de usar endereços reais ou publicar relatórios.
+
+
+### Relatório sem links de mapas
+
+Use `python app.py exemplo.json --sem-links` para gerar JSON sem URLs, ou acrescente `--csv` para exportar somente as quatro colunas de observações. Nesse modo, não é preciso fornecer origem, destino nem paradas. Nomes de percursos e locais observados continuam no relatório: prefira rótulos genéricos quando precisar compartilhar o resultado. Sem a opção, o formato original é mantido.

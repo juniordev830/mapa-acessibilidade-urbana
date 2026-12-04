@@ -11,18 +11,20 @@ def celula(valor):
     return valor
 
 
-def linhas(relatorio):
+def linhas(relatorio, *, incluir_links=True):
     for percurso in relatorio["percursos"]:
         if not percurso["barreiras"]:
-            yield percurso["nome"], "", "", "", percurso["google_maps"], ""
+            base = (percurso["nome"], "", "", "")
+            yield (*base, percurso["google_maps"], "") if incluir_links else base
         for barreira in percurso["barreiras"]:
             impede = "sim" if barreira["impeditiva"] else "não"
-            yield (percurso["nome"], barreira["local"], barreira["tipo"], impede,
-                   percurso["google_maps"], barreira["google_maps"])
+            base = (percurso["nome"], barreira["local"], barreira["tipo"], impede)
+            yield (*base, percurso["google_maps"], barreira["google_maps"]) if incluir_links else base
 
 
-def escrever_csv(relatorio, destino):
+def escrever_csv(relatorio, destino, *, incluir_links=True):
     escritor = csv.writer(destino, delimiter=";", quoting=csv.QUOTE_ALL, lineterminator="\n")
-    escritor.writerow(('percurso', 'local', 'tipo', 'impeditiva', 'rota', 'mapa_barreira'))
-    for linha in linhas(relatorio):
+    cabecalho = ('percurso', 'local', 'tipo', 'impeditiva')
+    escritor.writerow((*cabecalho, 'rota', 'mapa_barreira') if incluir_links else cabecalho)
+    for linha in linhas(relatorio, incluir_links=incluir_links):
         escritor.writerow([celula(valor) for valor in linha])
