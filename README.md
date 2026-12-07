@@ -42,7 +42,7 @@ Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Conteú
 
 ## Novo recurso
 
-Com `diagnostico: true`, consolida tipos de barreiras e percursos sem impedimentos registrados. Trata-se de anotações cadastradas; não garante acessibilidade real do percurso.
+Com `diagnostico: true`, consolida tipos de barreiras e percursos sem impedimentos registrados. Na consolidação e na verificação de nomes repetidos, o mesmo acento digitado ou colado de formas equivalentes não cria rótulos distintos. Trata-se de anotações cadastradas; não garante acessibilidade real do percurso.
 
 ## Código e roteiro de estudo
 

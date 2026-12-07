@@ -13,6 +13,7 @@ def textos(items):
     return [texto(item) for item in items]
 
 
+from unicodedata import normalize
 from urllib.parse import urlencode
 
 
@@ -50,6 +51,10 @@ def busca(local):
     return _url("search/", {"query": texto(local)})
 
 
+def _chave_texto(valor):
+    return normalize("NFC", normalize("NFC", valor).casefold())
+
+
 def run(data, *, incluir_links=True):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
@@ -64,9 +69,10 @@ def run(data, *, incluir_links=True):
     nomes = set()
     for item in registros:
         nome = texto(item["nome"])
-        if nome.casefold() in nomes:
+        chave = _chave_texto(nome)
+        if chave in nomes:
             raise ValueError(f"Percurso repetido: {nome}.")
-        nomes.add(nome.casefold())
+        nomes.add(chave)
         barreiras_registradas = item.get("barreiras")
         if not isinstance(barreiras_registradas, list) or len(barreiras_registradas) > 200 or any(
             not isinstance(bar, dict) for bar in barreiras_registradas
@@ -96,7 +102,7 @@ def run(data, *, incluir_links=True):
         por_tipo = {}
         for percurso in percursos:
             for barreira in percurso["barreiras"]:
-                tipo = barreira["tipo"].casefold()
+                tipo = _chave_texto(barreira["tipo"])
                 item = por_tipo.setdefault(tipo, {"total": 0, "impeditivas": 0})
                 item["total"] += 1
                 item["impeditivas"] += int(barreira["impeditiva"])
