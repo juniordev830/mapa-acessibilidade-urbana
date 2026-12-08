@@ -135,10 +135,22 @@ def rejeitar_constante_json(constante):
     raise ValueError(f"Constante numérica inválida em JSON: {constante}.")
 
 
+def resumir_totais(relatorio):
+    percursos = relatorio["percursos"]
+    return {
+        "total_percursos": len(percursos),
+        "total_barreiras_registradas": sum(len(item["barreiras"]) for item in percursos),
+        "total_barreiras_impeditivas_registradas": sum(item["impeditivas"] for item in percursos),
+        "total_percursos_sem_impeditivas_registradas": sum(item["impeditivas"] == 0 for item in percursos),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
-    parser.add_argument("--csv", action="store_true", help="Exportar as barreiras observadas em cada percurso em CSV")
+    formatos = parser.add_mutually_exclusive_group()
+    formatos.add_argument("--csv", action="store_true", help="Exportar as barreiras observadas em cada percurso em CSV")
+    formatos.add_argument("--totais", action="store_true", help="Exportar só contagens em JSON, sem nomes ou links")
     parser.add_argument("--sem-links", action="store_true",
                         help="Omitir links de mapas sem exigir origem, destino ou paradas")
     args = parser.parse_args()
@@ -156,7 +168,7 @@ def main():
         )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data, incluir_links=not args.sem_links)
+        result = run(data, incluir_links=not (args.sem_links or args.totais))
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
@@ -166,7 +178,8 @@ def main():
     if args.csv:
         escrever_csv(result, sys.stdout, incluir_links=not args.sem_links)
     else:
-        print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        saida = resumir_totais(result) if args.totais else result
+        print(json.dumps(saida, ensure_ascii=False, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
