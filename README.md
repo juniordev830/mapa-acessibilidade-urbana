@@ -17,6 +17,11 @@ python -m unittest -v
 
 Informe endereços e registros próprios de vistoria. A ordenação usa, primeiro, o número de barreiras impeditivas, depois o total de interrupções. Abra no Maps a referência indicada para cada barreira. A rota sugerida pelo Maps pode diferir do trecho vistoriado.
 
+Se houver empate na primeira posição pelos dois critérios, o JSON detalhado
+lista todos os nomes empatados em `percursos_empatados_na_primeira_posicao`.
+O campo `menos_barreiras_registradas` mantém o primeiro nome como antes.
+A lista descreve apenas as observações registradas; não atesta acessibilidade.
+
 ## Google Maps
 
 Os links seguem a documentação de [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) e abrem o app ou site sem chave. Confira no Maps a rota oferecida, a cobertura de transporte e as condições do momento. Os valores numéricos no arquivo de exemplo são demonstrações.
