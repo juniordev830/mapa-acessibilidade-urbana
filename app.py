@@ -55,6 +55,10 @@ def _chave_texto(valor):
     return normalize("NFC", normalize("NFC", valor).casefold())
 
 
+def _prioridade_percurso(item):
+    return item["impeditivas"], len(item["barreiras"])
+
+
 def run(data, *, incluir_links=True):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
@@ -92,9 +96,15 @@ def run(data, *, incluir_links=True):
         if incluir_links:
             percurso["google_maps"] = rota(origem, destino, "a-pe", textos(item["paradas"]))
         percursos.append(percurso)
-    percursos.sort(key=lambda item: (item["impeditivas"], len(item["barreiras"]), item["nome"]))
+    percursos.sort(key=lambda item: (*_prioridade_percurso(item), item["nome"]))
     resultado = {"percursos": percursos,
                  "menos_barreiras_registradas": percursos[0]["nome"] if percursos else None}
+    if percursos:
+        primeira_posicao = _prioridade_percurso(percursos[0])
+        empatados = [item["nome"] for item in percursos
+                     if _prioridade_percurso(item) == primeira_posicao]
+        if len(empatados) > 1:
+            resultado["percursos_empatados_na_primeira_posicao"] = empatados
     diagnostico = data.get("diagnostico", False)
     if type(diagnostico) is not bool:
         raise ValueError("diagnostico deve ser booleano.")
