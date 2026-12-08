@@ -39,3 +39,32 @@ class UnicodeRelatorioTests(unittest.TestCase):
                          {"obstrução": {"total": 2, "impeditivas": 1}})
         self.assertEqual([b["tipo"] for b in relatorio["percursos"][0]["barreiras"]],
                          list(tipos))
+
+    def test_cli_rejeita_unicode_incompleto_antes_de_escrever_relatorio(self):
+        entrada = {"percursos": [
+            {"nome": "Trecho A", "barreiras": []},
+            {"nome": "Trecho B", "barreiras": [
+                {"local": "Ponto " + chr(0xD800), "tipo": "Desnível", "impeditiva": False},
+            ]},
+        ]}
+        for formato in (("--sem-links",), ("--sem-links", "--csv"), ("--totais",)):
+            with self.subTest(formato=formato):
+                resultado = subprocess.run(
+                    [sys.executable, str(ROOT / "app.py"), "-", *formato],
+                    input=json.dumps(entrada).encode(), capture_output=True,
+                )
+                self.assertEqual(resultado.returncode, 2)
+                self.assertEqual(resultado.stdout, b"")
+                self.assertIn("caractere Unicode incompleto", resultado.stderr.decode())
+                self.assertNotIn(b"Traceback", resultado.stderr)
+
+    def test_cli_preserva_unicode_valido_no_json_e_csv(self):
+        nome = "Trecho fictício " + chr(0x1F331)
+        entrada = {"percursos": [{"nome": nome, "barreiras": []}]}
+        for formato in ((), ("--csv",)):
+            with self.subTest(formato=formato):
+                resultado = subprocess.run(
+                    [sys.executable, str(ROOT / "app.py"), "-", "--sem-links", *formato],
+                    input=json.dumps(entrada).encode(), capture_output=True, check=True,
+                )
+                self.assertIn(nome, resultado.stdout.decode())

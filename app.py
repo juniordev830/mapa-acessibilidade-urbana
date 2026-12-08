@@ -1,9 +1,14 @@
 'Priorize percursos a pé com base em rampas, travessias e condições observadas das calçadas.'
 
 
+from re import search
+
+
 def texto(value):
     if not isinstance(value, str) or not value.strip():
         raise ValueError("Use texto não vazio.")
+    if search(r"[\ud800-\udfff]", value):
+        raise ValueError("O texto contém um caractere Unicode incompleto.")
     return value.strip()
 
 
