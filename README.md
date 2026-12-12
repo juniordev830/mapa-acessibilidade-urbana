@@ -47,7 +47,7 @@ Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Conteú
 
 ## Novo recurso
 
-Com `diagnostico: true`, consolida tipos de barreiras e percursos sem impedimentos registrados. Na consolidação e na verificação de nomes repetidos, o mesmo acento digitado ou colado de formas equivalentes não cria rótulos distintos. Trata-se de anotações cadastradas; não garante acessibilidade real do percurso.
+Use `python app.py exemplo.json --diagnostico` para consolidar tipos de barreiras e listar percursos sem impedimentos registrados, sem editar a entrada. A opção pode ser usada com `--sem-links`, mas não com `--csv` ou `--totais`. O campo `"diagnostico": true` no JSON continua habilitando o mesmo diagnóstico. Na consolidação e na verificação de nomes repetidos, o mesmo acento digitado ou colado de formas equivalentes não cria rótulos distintos. Trata-se de anotações cadastradas; não garante acessibilidade real do percurso.
 
 ## Código e roteiro de estudo
 
