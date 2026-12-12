@@ -64,7 +64,7 @@ def _prioridade_percurso(item):
     return item["impeditivas"], len(item["barreiras"])
 
 
-def run(data, *, incluir_links=True):
+def run(data, *, incluir_links=True, incluir_diagnostico=False):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     registros = data.get("percursos")
@@ -113,7 +113,7 @@ def run(data, *, incluir_links=True):
     diagnostico = data.get("diagnostico", False)
     if type(diagnostico) is not bool:
         raise ValueError("diagnostico deve ser booleano.")
-    if diagnostico:
+    if diagnostico or incluir_diagnostico:
         por_tipo = {}
         for percurso in percursos:
             for barreira in percurso["barreiras"]:
@@ -166,6 +166,8 @@ def main():
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--csv", action="store_true", help="Exportar as barreiras observadas em cada percurso em CSV")
     formatos.add_argument("--totais", action="store_true", help="Exportar só contagens em JSON, sem nomes ou links")
+    formatos.add_argument("--diagnostico", action="store_true",
+                          help="Incluir contagem por tipo e percursos sem impedimentos no JSON")
     parser.add_argument("--sem-links", action="store_true",
                         help="Omitir links de mapas sem exigir origem, destino ou paradas")
     args = parser.parse_args()
@@ -183,7 +185,10 @@ def main():
         )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data, incluir_links=not (args.sem_links or args.totais))
+        result = run(
+            data, incluir_links=not (args.sem_links or args.totais),
+            incluir_diagnostico=args.diagnostico,
+        )
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
