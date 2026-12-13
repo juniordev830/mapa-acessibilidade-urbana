@@ -72,3 +72,12 @@ Consulte [tratamento de localização](docs/PRIVACIDADE_LOCALIZACAO.md) antes de
 Use `python app.py exemplo.json --sem-links` para gerar JSON sem URLs, ou acrescente `--csv` para exportar somente as quatro colunas de observações. Nesse modo, não é preciso fornecer origem, destino nem paradas. Nomes de percursos e locais observados continuam no relatório: prefira rótulos genéricos quando precisar compartilhar o resultado. Sem a opção, o formato original é mantido.
 
 Para compartilhar somente contagens, use `--totais`. Veja o [formato da exportação](docs/EXPORTACAO-DE-TOTAIS.md).
+
+
+Para comparar os percursos sem publicar a localização ou o tipo de cada
+barreira, use `python app.py exemplo.json --resumo-percursos`. O resumo JSON
+mostra nome e contagens por percurso, mantendo a ordenação, os empates e
+os percursos sem barreiras registradas. Não exige origem, destino ou paradas.
+Os nomes continuam visíveis: use rótulos genéricos ao compartilhar, ou
+prefira `--totais` para não mostrar nomes. A ausência de barreiras registradas
+não garante acessibilidade.
