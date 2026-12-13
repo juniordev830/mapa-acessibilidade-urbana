@@ -34,6 +34,13 @@ Versão inicial funcional por linha de comando, sem interface web. Usa apenas a 
 
 Use `python app.py exemplo.json --csv > relatorio.csv` para exportar as barreiras observadas em cada percurso. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. O JSON continua sendo a saída padrão.
 
+Para concentrar a planilha nas barreiras que impedem a passagem, acrescente
+`--impeditivas`: `python app.py exemplo.json --csv --impeditivas`.
+O filtro mantém as colunas e a ordem do CSV, omite percursos sem impedimentos
+registrados e gera apenas o cabeçalho se nenhuma observação corresponder.
+Combine com `--sem-links` para omitir os links, mas não os nomes e locais
+observados. A seleção não atesta que os percursos omitidos sejam acessíveis.
+
 Também é possível encadear a ferramenta com outro comando usando `-` como entrada. Exemplo em um terminal Bash:
 
 ```bash

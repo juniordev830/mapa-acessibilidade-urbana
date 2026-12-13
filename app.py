@@ -170,7 +170,11 @@ def main():
                           help="Incluir contagem por tipo e percursos sem impedimentos no JSON")
     parser.add_argument("--sem-links", action="store_true",
                         help="Omitir links de mapas sem exigir origem, destino ou paradas")
+    parser.add_argument("--impeditivas", action="store_true",
+                        help="No CSV, incluir apenas observações impeditivas")
     args = parser.parse_args()
+    if args.impeditivas and not args.csv:
+        parser.error("--impeditivas requer --csv.")
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -196,7 +200,8 @@ def main():
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv:
-        escrever_csv(result, sys.stdout, incluir_links=not args.sem_links)
+        escrever_csv(result, sys.stdout, incluir_links=not args.sem_links,
+                     so_impeditivas=args.impeditivas)
     else:
         saida = resumir_totais(result) if args.totais else result
         print(json.dumps(saida, ensure_ascii=False, indent=2, allow_nan=False))
