@@ -48,3 +48,38 @@ class ResumoPercursosTest(unittest.TestCase):
                 invalid = self.executar(data, "--resumo-percursos", flag)
                 self.assertEqual(invalid.returncode, 2)
                 self.assertEqual(invalid.stdout, "")
+
+    def test_sem_nomes_preserva_ordem_contagens_e_empates(self):
+        data = {"origem": "origem fictícia", "destino": "destino fictício",
+                "diagnostico": True, "percursos": [
+                    {"nome": "Percurso 1", "barreiras": [
+                        {"local": "local fictício", "tipo": "tipo fictício", "impeditiva": True},
+                    ]},
+                    {"nome": "Bairro B", "barreiras": []},
+                    {"nome": "Bairro A", "barreiras": []},
+                ]}
+        result = self.executar(data, "--resumo-percursos", "--sem-nomes")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {
+            "percursos": [
+                {"nome": "Percurso 1", "total_barreiras_registradas": 0, "impeditivas": 0},
+                {"nome": "Percurso 2", "total_barreiras_registradas": 0, "impeditivas": 0},
+                {"nome": "Percurso 3", "total_barreiras_registradas": 1, "impeditivas": 1},
+            ],
+            "menos_barreiras_registradas": "Percurso 1",
+            "percursos_empatados_na_primeira_posicao": ["Percurso 1", "Percurso 2"],
+        })
+
+    def test_sem_nomes_exige_resumo_e_mantem_vazio(self):
+        data = {"percursos": []}
+        result = self.executar(data, "--resumo-percursos", "--sem-nomes")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {
+            "percursos": [], "menos_barreiras_registradas": None,
+        })
+        for flags in ((), ("--csv",), ("--totais",), ("--diagnostico",)):
+            with self.subTest(flags=flags):
+                invalid = self.executar(data, "--sem-nomes", *flags)
+                self.assertEqual(invalid.returncode, 2)
+                self.assertEqual(invalid.stdout, "")
+                self.assertIn("--sem-nomes requer --resumo-percursos", invalid.stderr)
