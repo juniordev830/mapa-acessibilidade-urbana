@@ -81,3 +81,13 @@ os percursos sem barreiras registradas. Não exige origem, destino ou paradas.
 Os nomes continuam visíveis: use rótulos genéricos ao compartilhar, ou
 prefira `--totais` para não mostrar nomes. A ausência de barreiras registradas
 não garante acessibilidade.
+
+
+Para omitir os nomes originais, use
+`python app.py exemplo.json --resumo-percursos --sem-nomes`.
+O resumo usa rótulos `Percurso 1`, `Percurso 2` e assim por diante, na ordem
+do relatório, inclusive para identificar o primeiro percurso e os empates.
+Os totais não mudam. O resultado não inclui origem, destino, paradas,
+locais das barreiras ou links de mapas. As contagens e a ordem ainda
+podem permitir reconhecer um percurso: o modo não garante anonimato
+nem indica que um percurso é acessível.

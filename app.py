@@ -160,18 +160,22 @@ def resumir_totais(relatorio):
     }
 
 
-def resumir_percursos(relatorio):
+def resumir_percursos(relatorio, *, sem_nomes=False):
+    nomes = {
+        item["nome"]: f"Percurso {posicao}" if sem_nomes else item["nome"]
+        for posicao, item in enumerate(relatorio["percursos"], start=1)
+    }
     resumo = {
         "percursos": [
-            {"nome": item["nome"], "total_barreiras_registradas": len(item["barreiras"]),
+            {"nome": nomes[item["nome"]], "total_barreiras_registradas": len(item["barreiras"]),
              "impeditivas": item["impeditivas"]}
             for item in relatorio["percursos"]
         ],
-        "menos_barreiras_registradas": relatorio["menos_barreiras_registradas"],
+        "menos_barreiras_registradas": nomes.get(relatorio["menos_barreiras_registradas"]),
     }
     chave_empates = "percursos_empatados_na_primeira_posicao"
     if chave_empates in relatorio:
-        resumo[chave_empates] = relatorio[chave_empates]
+        resumo[chave_empates] = [nomes[nome] for nome in relatorio[chave_empates]]
     return resumo
 
 
@@ -189,7 +193,14 @@ def main():
                         help="Omitir links de mapas sem exigir origem, destino ou paradas")
     parser.add_argument("--impeditivas", action="store_true",
                         help="No CSV, incluir apenas observações impeditivas")
+    # These prefixes already selected --sem-links before --sem-nomes existed.
+    parser.add_argument("--s", "--se", "--sem", "--sem-", dest="sem_links",
+                        action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--sem-nomes", action="store_true",
+                        help="No resumo por percurso, trocar nomes por rótulos numerados")
     args = parser.parse_args()
+    if args.sem_nomes and not args.resumo_percursos:
+        parser.error("--sem-nomes requer --resumo-percursos.")
     if args.impeditivas and not args.csv:
         parser.error("--impeditivas requer --csv.")
 
@@ -221,7 +232,7 @@ def main():
                      so_impeditivas=args.impeditivas)
     else:
         if args.resumo_percursos:
-            saida = resumir_percursos(result)
+            saida = resumir_percursos(result, sem_nomes=args.sem_nomes)
         elif args.totais:
             saida = resumir_totais(result)
         else:
