@@ -193,6 +193,8 @@ def main():
                         help="Omitir links de mapas sem exigir origem, destino ou paradas")
     parser.add_argument("--impeditivas", action="store_true",
                         help="No CSV, incluir apenas observações impeditivas")
+    parser.add_argument("--tipo-barreira", metavar="TIPO",
+                        help="No CSV, incluir apenas o tipo de barreira informado")
     # These prefixes already selected --sem-links before --sem-nomes existed.
     parser.add_argument("--s", "--se", "--sem", "--sem-", dest="sem_links",
                         action="store_true", help=argparse.SUPPRESS)
@@ -204,7 +206,12 @@ def main():
     if args.impeditivas and not args.csv:
         parser.error("--impeditivas requer --csv.")
 
+    if args.tipo_barreira is not None and not args.csv:
+        parser.error("--tipo-barreira requer --csv.")
+
     try:
+        tipo_barreira = (_chave_texto(texto(args.tipo_barreira))
+                         if args.tipo_barreira is not None else None)
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
         with entrada as source:
             raw = source.read(MAX_JSON_BYTES + 1)
@@ -228,6 +235,14 @@ def main():
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv:
+        if tipo_barreira is not None:
+            percursos = []
+            for percurso in result["percursos"]:
+                barreiras = [barreira for barreira in percurso["barreiras"]
+                             if _chave_texto(barreira["tipo"]) == tipo_barreira]
+                if barreiras:
+                    percursos.append({**percurso, "barreiras": barreiras})
+            result = {**result, "percursos": percursos}
         escrever_csv(result, sys.stdout, incluir_links=not args.sem_links,
                      so_impeditivas=args.impeditivas)
     else:

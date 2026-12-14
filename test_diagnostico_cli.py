@@ -67,3 +67,35 @@ class DiagnosticoCliTest(unittest.TestCase):
         self.assertEqual(invalido.returncode, 2)
         self.assertIn("diagnostico deve ser booleano", invalido.stderr)
         self.assertEqual(invalido.stdout, "")
+
+    def test_csv_recorta_tipo_exato_e_combina_com_impeditivas(self):
+        import csv
+        import io
+
+        data = {"percursos": [
+            {"nome": "Vazio", "barreiras": []},
+            {"nome": "Percurso fictício", "barreiras": [
+                {"local": "Ponto A", "tipo": "Obstrução", "impeditiva": True},
+                {"local": "Ponto B", "tipo": "OBSTRUÇÃO", "impeditiva": False},
+                {"local": "Ponto C", "tipo": "Outra obstrução", "impeditiva": True},
+            ]},
+        ]}
+        for options, expected in [((), ["Ponto A", "Ponto B"]), (("--impeditivas",), ["Ponto A"])]:
+            output = cli(data, "--csv", "--sem-links", "--tipo-barreira", "OBSTRUC\u0327A\u0303O", *options)
+            self.assertEqual(output.returncode, 0, output.stderr)
+            rows = list(csv.DictReader(io.StringIO(output.stdout), delimiter=";"))
+            self.assertEqual([row["local"] for row in rows], expected)
+            self.assertTrue(all(row["percurso"] == "Percurso fictício" for row in rows))
+            self.assertNotIn("google_maps", output.stdout)
+
+        empty = cli(data, "--csv", "--sem-links", "--tipo-barreira", "inexistente")
+        self.assertEqual(empty.returncode, 0, empty.stderr)
+        self.assertEqual(empty.stdout, '"percurso";"local";"tipo";"impeditiva"\n')
+
+        invalid = cli(data, "--sem-links", "--tipo-barreira", "Obstrução")
+        self.assertEqual(invalid.returncode, 2)
+        self.assertIn("--tipo-barreira requer --csv", invalid.stderr)
+        self.assertEqual(invalid.stdout, "")
+        invalid_type = cli(data, "--csv", "--sem-links", "--tipo-barreira", " ")
+        self.assertEqual(invalid_type.returncode, 2)
+        self.assertEqual(invalid_type.stdout, "")
