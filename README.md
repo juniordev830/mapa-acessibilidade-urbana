@@ -36,6 +36,12 @@ Use `python app.py exemplo.json --csv > relatorio.csv` para exportar as barreira
 
 Para concentrar a planilha nas barreiras que impedem a passagem, acrescente
 `--impeditivas`: `python app.py exemplo.json --csv --impeditivas`.
+
+Para exportar um tipo específico, use `--csv --tipo-barreira "Travessia"`.
+O nome completo deve corresponder, sem distinguir maiúsculas nem formas
+Unicode equivalentes; os rótulos originais aparecem no CSV. O filtro pode
+ser combinado com `--impeditivas` e `--sem-links`. Se não houver barreiras
+correspondentes, o CSV conserva só o cabeçalho.
 O filtro mantém as colunas e a ordem do CSV, omite percursos sem impedimentos
 registrados e gera apenas o cabeçalho se nenhuma observação corresponder.
 Combine com `--sem-links` para omitir os links, mas não os nomes e locais
