@@ -68,3 +68,23 @@ class UnicodeRelatorioTests(unittest.TestCase):
                     input=json.dumps(entrada).encode(), capture_output=True, check=True,
                 )
                 self.assertIn(nome, resultado.stdout.decode())
+
+    def test_cli_totais_por_tipo_nao_expoe_percursos_ou_locais(self):
+        entrada = {"percursos": [{"nome": "Trecho fictício", "barreiras": [
+            {"local": "Ponto fictício", "tipo": "Desnível", "impeditiva": True},
+            {"local": "Outro ponto", "tipo": "DESNÍVEL", "impeditiva": False},
+        ]}]}
+        r = subprocess.run(
+            [sys.executable, str(ROOT / "app.py"), "-", "--contagem-por-tipo"],
+            input=json.dumps(entrada), capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout), {"desnível": {"total": 2, "impeditivas": 1}})
+        self.assertNotIn("fictício", r.stdout)
+        self.assertNotIn("google_maps", r.stdout)
+        vazio = subprocess.run(
+            [sys.executable, str(ROOT / "app.py"), "-", "--contagem-por-tipo"],
+            input='{"percursos":[]}', capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(vazio.returncode, 0, vazio.stderr)
+        self.assertEqual(json.loads(vazio.stdout), {})

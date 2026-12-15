@@ -68,6 +68,11 @@ Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Conteú
 
 Use `python app.py exemplo.json --diagnostico` para consolidar tipos de barreiras e listar percursos sem impedimentos registrados, sem editar a entrada. A opção pode ser usada com `--sem-links`, mas não com `--csv` ou `--totais`. O campo `"diagnostico": true` no JSON continua habilitando o mesmo diagnóstico. Na consolidação e na verificação de nomes repetidos, o mesmo acento digitado ou colado de formas equivalentes não cria rótulos distintos. Trata-se de anotações cadastradas; não garante acessibilidade real do percurso.
 
+Para compartilhar apenas as contagens por tipo, use `--contagem-por-tipo`.
+O JSON agrupa tipos de barreira e mostra o total e quantas são impeditivas,
+sem nomes de percursos, endereços ou links. Os próprios rótulos dos tipos
+continuam visíveis; para não divulgá-los, use `--totais`.
+
 ## Código e roteiro de estudo
 
 Como testar o tratamento de uma observação incompleta sobre a acessibilidade de uma calçada? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
