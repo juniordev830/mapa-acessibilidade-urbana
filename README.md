@@ -6,12 +6,25 @@ Priorize percursos a pé com base em rampas, travessias e condições observadas
 
 ## Rodar
 
-Python 3.10 ou mais recente. Cada execução lê um JSON local e imprime outro JSON no terminal.
+Na raiz do projeto, use Python 3.10 ou mais recente. A ferramenta usa
+apenas a biblioteca padrão, sem instalação de pacotes.
 
 ```bash
-python app.py exemplo.json
-python -m unittest -v
+python app.py exemplo.json --validar --sem-links
+python app.py exemplo.json --totais
+python -m unittest discover -v
 ```
+
+O primeiro comando confirma que a vistoria fictícia é válida para o
+relatório sem mapas. O segundo informa **2 percursos, 1 barreira
+registrada (impeditiva) e 1 percurso sem barreiras impeditivas
+registradas**. Esse último número não comprova acessibilidade: pode
+haver obstáculos que a vistoria ainda não anotou.
+
+Nenhum desses dois comandos mostra endereços ou consulta serviços
+externos. Para ver o relatório detalhado, rode
+`python app.py exemplo.json --sem-links`. Para uma vistoria própria,
+copie `exemplo.json` para outro arquivo e passe o caminho dessa cópia.
 
 ## Uso
 
