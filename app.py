@@ -187,6 +187,8 @@ def main():
                           help="Validar a entrada sem publicar rotas ou detalhes")
     formatos.add_argument("--csv", action="store_true", help="Exportar as barreiras observadas em cada percurso em CSV")
     formatos.add_argument("--totais", action="store_true", help="Exportar só contagens em JSON, sem nomes ou links")
+    formatos.add_argument("--contagem-por-tipo", action="store_true",
+                          help="Exportar contagens por tipo de barreira, sem percursos ou links")
     formatos.add_argument("--resumo-percursos", action="store_true",
                           help="Exportar nomes dos percursos e contagens de barreiras, sem detalhes")
     formatos.add_argument("--diagnostico", action="store_true",
@@ -227,8 +229,8 @@ def main():
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
         result = run(
-            data, incluir_links=not (args.sem_links or args.totais or args.resumo_percursos),
-            incluir_diagnostico=args.diagnostico,
+            data, incluir_links=not (args.sem_links or args.totais or args.contagem_por_tipo or args.resumo_percursos),
+            incluir_diagnostico=args.diagnostico or args.contagem_por_tipo,
         )
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
@@ -252,6 +254,8 @@ def main():
             saida = {"valido": True}
         elif args.resumo_percursos:
             saida = resumir_percursos(result, sem_nomes=args.sem_nomes)
+        elif args.contagem_por_tipo:
+            saida = result["barreiras_por_tipo"]
         elif args.totais:
             saida = resumir_totais(result)
         else:
