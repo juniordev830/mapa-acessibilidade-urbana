@@ -60,3 +60,26 @@ class TotaisCliTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("impeditiva precisa ser verdadeiro ou falso", result.stderr)
         self.assertEqual(result.stdout, "")
+
+    def test_validar_verifica_rotas_sem_publicar_dados(self):
+        data = {"origem": "Origem de teste", "destino": "Destino de teste", "percursos": [
+            {"nome": "Percurso de teste", "paradas": ["Parada de teste"], "barreiras": []},
+        ]}
+        result = cli(data, "--validar")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {"valido": True})
+
+        data["percursos"][0]["paradas"] = None
+        invalid = cli(data, "--validar")
+        self.assertEqual(invalid.returncode, 2)
+        self.assertEqual(invalid.stdout, "")
+        self.assertNotIn("Traceback", invalid.stderr)
+        private = cli(data, "--validar", "--sem-links")
+        self.assertEqual(private.returncode, 0, private.stderr)
+        self.assertEqual(json.loads(private.stdout), {"valido": True})
+
+    def test_validar_nao_pode_ser_combinado_com_exportacao(self):
+        result = cli({"percursos": []}, "--validar", "--totais")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("not allowed with argument", result.stderr)
+        self.assertEqual(result.stdout, "")
