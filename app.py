@@ -183,6 +183,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     formatos = parser.add_mutually_exclusive_group()
+    formatos.add_argument("--validar", action="store_true",
+                          help="Validar a entrada sem publicar rotas ou detalhes")
     formatos.add_argument("--csv", action="store_true", help="Exportar as barreiras observadas em cada percurso em CSV")
     formatos.add_argument("--totais", action="store_true", help="Exportar só contagens em JSON, sem nomes ou links")
     formatos.add_argument("--resumo-percursos", action="store_true",
@@ -246,7 +248,9 @@ def main():
         escrever_csv(result, sys.stdout, incluir_links=not args.sem_links,
                      so_impeditivas=args.impeditivas)
     else:
-        if args.resumo_percursos:
+        if args.validar:
+            saida = {"valido": True}
+        elif args.resumo_percursos:
             saida = resumir_percursos(result, sem_nomes=args.sem_nomes)
         elif args.totais:
             saida = resumir_totais(result)

@@ -22,6 +22,12 @@ lista todos os nomes empatados em `percursos_empatados_na_primeira_posicao`.
 O campo `menos_barreiras_registradas` mantém o primeiro nome como antes.
 A lista descreve apenas as observações registradas; não atesta acessibilidade.
 
+Antes de exportar, rode `python app.py exemplo.json --validar`. Se os dados
+passarem pelas mesmas verificações do relatório, a saída contém apenas
+`{"valido": true}`, sem nomes ou endereços. Nenhuma consulta externa é feita.
+Acrescente `--sem-links` para validar somente os dados necessários ao relatório
+sem mapas. Entradas rejeitadas retornam código 2, sem saída JSON.
+
 ## Google Maps
 
 Os links seguem a documentação de [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) e abrem o app ou site sem chave. Confira no Maps a rota oferecida, a cobertura de transporte e as condições do momento. Os valores numéricos no arquivo de exemplo são demonstrações.
