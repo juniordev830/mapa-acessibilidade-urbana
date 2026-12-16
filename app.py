@@ -196,7 +196,7 @@ def main():
     parser.add_argument("--sem-links", action="store_true",
                         help="Omitir links de mapas sem exigir origem, destino ou paradas")
     parser.add_argument("--impeditivas", action="store_true",
-                        help="No CSV, incluir apenas observações impeditivas")
+                        help="No CSV ou na contagem por tipo, incluir apenas observações impeditivas")
     parser.add_argument("--tipo-barreira", metavar="TIPO",
                         help="No CSV ou na contagem por tipo, incluir apenas o tipo informado")
     # These prefixes already selected --sem-links before --sem-nomes existed.
@@ -207,8 +207,8 @@ def main():
     args = parser.parse_args()
     if args.sem_nomes and not args.resumo_percursos:
         parser.error("--sem-nomes requer --resumo-percursos.")
-    if args.impeditivas and not args.csv:
-        parser.error("--impeditivas requer --csv.")
+    if args.impeditivas and not (args.csv or args.contagem_por_tipo):
+        parser.error("--impeditivas requer --csv ou --contagem-por-tipo.")
 
     if args.tipo_barreira is not None and not (args.csv or args.contagem_por_tipo):
         parser.error("--tipo-barreira requer --csv ou --contagem-por-tipo.")
@@ -256,6 +256,9 @@ def main():
             saida = resumir_percursos(result, sem_nomes=args.sem_nomes)
         elif args.contagem_por_tipo:
             saida = result["barreiras_por_tipo"]
+            if args.impeditivas:
+                saida = {tipo: {"total": item["impeditivas"], "impeditivas": item["impeditivas"]}
+                         for tipo, item in saida.items() if item["impeditivas"]}
             if tipo_barreira is not None:
                 saida = {tipo_barreira: saida[tipo_barreira]} if tipo_barreira in saida else {}
         elif args.totais:

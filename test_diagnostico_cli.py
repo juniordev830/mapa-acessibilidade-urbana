@@ -68,6 +68,22 @@ class DiagnosticoCliTest(unittest.TestCase):
         self.assertIn("diagnostico deve ser booleano", invalido.stderr)
         self.assertEqual(invalido.stdout, "")
 
+    def test_contagem_por_tipo_so_impeditivas(self):
+        data = {"percursos": [{"nome": "Trecho fictício", "barreiras": [
+            {"local": "Ponto A", "tipo": "Obstrução", "impeditiva": True},
+            {"local": "Ponto B", "tipo": "OBSTRUÇÃO", "impeditiva": False},
+            {"local": "Ponto C", "tipo": "Rampa", "impeditiva": False},
+        ]}]}
+        for options, expected in [
+            ((), {"obstrução": {"total": 1, "impeditivas": 1}}),
+            (("--tipo-barreira", "OBSTRUÇÃO"), {"obstrução": {"total": 1, "impeditivas": 1}}),
+            (("--tipo-barreira", "Rampa"), {}),
+        ]:
+            with self.subTest(options=options):
+                result = cli(data, "--contagem-por-tipo", "--impeditivas", *options)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout), expected)
+
     def test_csv_recorta_tipo_exato_e_combina_com_impeditivas(self):
         import csv
         import io
