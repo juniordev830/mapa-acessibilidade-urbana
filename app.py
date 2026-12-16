@@ -198,7 +198,7 @@ def main():
     parser.add_argument("--impeditivas", action="store_true",
                         help="No CSV, incluir apenas observações impeditivas")
     parser.add_argument("--tipo-barreira", metavar="TIPO",
-                        help="No CSV, incluir apenas o tipo de barreira informado")
+                        help="No CSV ou na contagem por tipo, incluir apenas o tipo informado")
     # These prefixes already selected --sem-links before --sem-nomes existed.
     parser.add_argument("--s", "--se", "--sem", "--sem-", dest="sem_links",
                         action="store_true", help=argparse.SUPPRESS)
@@ -210,8 +210,8 @@ def main():
     if args.impeditivas and not args.csv:
         parser.error("--impeditivas requer --csv.")
 
-    if args.tipo_barreira is not None and not args.csv:
-        parser.error("--tipo-barreira requer --csv.")
+    if args.tipo_barreira is not None and not (args.csv or args.contagem_por_tipo):
+        parser.error("--tipo-barreira requer --csv ou --contagem-por-tipo.")
 
     try:
         tipo_barreira = (_chave_texto(texto(args.tipo_barreira))
@@ -256,6 +256,8 @@ def main():
             saida = resumir_percursos(result, sem_nomes=args.sem_nomes)
         elif args.contagem_por_tipo:
             saida = result["barreiras_por_tipo"]
+            if tipo_barreira is not None:
+                saida = {tipo_barreira: saida[tipo_barreira]} if tipo_barreira in saida else {}
         elif args.totais:
             saida = resumir_totais(result)
         else:
