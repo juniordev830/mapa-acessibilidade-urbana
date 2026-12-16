@@ -99,3 +99,21 @@ class DiagnosticoCliTest(unittest.TestCase):
         invalid_type = cli(data, "--csv", "--sem-links", "--tipo-barreira", " ")
         self.assertEqual(invalid_type.returncode, 2)
         self.assertEqual(invalid_type.stdout, "")
+
+    def test_contagem_por_tipo_filtra_sem_revelar_percursos_ou_locais(self):
+        data = {"percursos": [{"nome": "Percurso fictício", "barreiras": [
+            {"local": "Ponto A", "tipo": "Obstrução", "impeditiva": True},
+            {"local": "Ponto B", "tipo": "OBSTRUÇÃO", "impeditiva": False},
+            {"local": "Ponto C", "tipo": "Outra obstrução", "impeditiva": True},
+        ]}]}
+        for tipo, expected in [
+            (" OBSTRUC\u0327A\u0303O ", {"obstrução": {"total": 2, "impeditivas": 1}}),
+            ("inexistente", {}),
+        ]:
+            with self.subTest(tipo=tipo):
+                result = cli(data, "--contagem-por-tipo", "--tipo-barreira", tipo)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout), expected)
+        invalid = cli(data, "--contagem-por-tipo", "--tipo-barreira", " ")
+        self.assertEqual(invalid.returncode, 2)
+        self.assertEqual(invalid.stdout, "")

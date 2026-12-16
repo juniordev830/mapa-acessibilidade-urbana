@@ -85,6 +85,15 @@ Para compartilhar apenas as contagens por tipo, use `--contagem-por-tipo`.
 O JSON agrupa tipos de barreira e mostra o total e quantas são impeditivas,
 sem nomes de percursos, endereços ou links. Os próprios rótulos dos tipos
 continuam visíveis; para não divulgá-los, use `--totais`.
+Para compartilhar apenas um tipo, experimente:
+
+```bash
+python app.py exemplo.json --contagem-por-tipo --tipo-barreira "rampa interrompida"
+```
+
+A saída é `{"rampa interrompida": {"total": 1, "impeditivas": 1}}`. O filtro
+compara o nome inteiro, sem distinguir maiúsculas de minúsculas, e retorna
+`{}` quando não houver correspondência.
 
 ## Código e roteiro de estudo
 
