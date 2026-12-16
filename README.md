@@ -95,6 +95,12 @@ A saída é `{"rampa interrompida": {"total": 1, "impeditivas": 1}}`. O filtro
 compara o nome inteiro, sem distinguir maiúsculas de minúsculas, e retorna
 `{}` quando não houver correspondência.
 
+Para contar apenas as barreiras marcadas como impeditivas, use
+`python app.py exemplo.json --contagem-por-tipo --impeditivas`.
+O resultado omite tipos sem impedimentos; `total` e `impeditivas` são iguais
+nesse recorte. É possível combinar com `--tipo-barreira`. Um objeto vazio
+indica ausência de ocorrências no recorte, não uma garantia de acessibilidade.
+
 ## Código e roteiro de estudo
 
 Como testar o tratamento de uma observação incompleta sobre a acessibilidade de uma calçada? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
