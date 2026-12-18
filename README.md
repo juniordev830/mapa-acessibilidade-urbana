@@ -4,6 +4,34 @@
 
 Priorize percursos a pé com base em rampas, travessias e condições observadas das calçadas.
 
+## Mapa de arquitetura
+
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
+
+A ordenação usa barreiras registradas em vistoria. O programa não certifica acessibilidade. Os links opcionais são gerados localmente; só levam dados ao Google Maps se forem abertos.
+
+```mermaid
+flowchart TD
+  subgraph APP["Componentes do projeto"]
+    I("Vistoria fictícia<br/>exemplo.json")
+    C("Leitura e seleção de saída<br/>app.py · main")
+    R("Validação e ordenação<br/>app.py · run")
+    L("Links opcionais para mapas<br/>app.py · rota e busca")
+    S("Resumo e totais em JSON<br/>app.py")
+    E("Exportação tabular<br/>relatorio_csv.py")
+    I -->|"fornece a vistoria"| C
+    C -->|"valida e classifica percursos"| R
+    R -->|"monta links quando permitido"| L
+    C -->|"resume sem links"| S
+    C -->|"exporta as linhas do relatório"| E
+  end
+  classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440;
+  class I,C,R,L,S,E card;
+  style APP fill:#e4e8fb,stroke:#9b8cba,color:#232642;
+```
+
+Código e dados: [`exemplo.json`](exemplo.json) · [`app.py`](app.py) · [`relatorio_csv.py`](relatorio_csv.py).
+
 ## Rodar
 
 Na raiz do projeto, use Python 3.10 ou mais recente. A ferramenta usa
