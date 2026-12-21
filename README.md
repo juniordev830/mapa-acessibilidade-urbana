@@ -85,7 +85,8 @@ Para concentrar a planilha nas barreiras que impedem a passagem, acrescente
 `--impeditivas`: `python app.py exemplo.json --csv --impeditivas`.
 
 Para exportar um tipo específico, use `--csv --tipo-barreira "Travessia"`.
-O nome completo deve corresponder, sem distinguir maiúsculas nem formas
+Repita `--tipo-barreira` para incluir observações de qualquer tipo informado,
+sem duplicá-las. O nome completo deve corresponder, sem distinguir maiúsculas nem formas
 Unicode equivalentes; os rótulos originais aparecem no CSV. O filtro pode
 ser combinado com `--impeditivas` e `--sem-links`. Se não houver barreiras
 correspondentes, o CSV conserva só o cabeçalho.
@@ -120,8 +121,9 @@ python app.py exemplo.json --contagem-por-tipo --tipo-barreira "rampa interrompi
 ```
 
 A saída é `{"rampa interrompida": {"total": 1, "impeditivas": 1}}`. O filtro
-compara o nome inteiro, sem distinguir maiúsculas de minúsculas, e retorna
-`{}` quando não houver correspondência.
+compara o nome inteiro, sem distinguir maiúsculas de minúsculas. Repita
+`--tipo-barreira` para compartilhar vários tipos numa única contagem. Se
+nenhum corresponder, retorna `{}`.
 
 Para contar apenas as barreiras marcadas como impeditivas, use
 `python app.py exemplo.json --contagem-por-tipo --impeditivas`.
