@@ -133,3 +133,26 @@ class DiagnosticoCliTest(unittest.TestCase):
         invalid = cli(data, "--contagem-por-tipo", "--tipo-barreira", " ")
         self.assertEqual(invalid.returncode, 2)
         self.assertEqual(invalid.stdout, "")
+
+    def test_filtra_varios_tipos_sem_duplicar_e_preserva_ordem(self):
+        import csv
+        data = {"percursos": [{"nome": "Trecho fictício", "barreiras": [
+            {"local": "Ponto A", "tipo": "Obstrução", "impeditiva": True},
+            {"local": "Ponto B", "tipo": "Rampa", "impeditiva": True},
+            {"local": "Ponto C", "tipo": "Rampa", "impeditiva": False},
+            {"local": "Ponto D", "tipo": "Degrau", "impeditiva": True},
+        ]}]}
+        filtros = ("--tipo-barreira", " RAMPA ", "--tipo-barreira", "OBSTRUC\u0327A\u0303O",
+                   "--tipo-barreira", "rampa", "--impeditivas")
+        contagem = cli(data, "--contagem-por-tipo", *filtros)
+        self.assertEqual(contagem.returncode, 0, contagem.stderr)
+        self.assertEqual(json.loads(contagem.stdout), {
+            "obstrução": {"total": 1, "impeditivas": 1},
+            "rampa": {"total": 1, "impeditivas": 1},
+        })
+        relatorio = cli(data, "--csv", "--sem-links", *filtros)
+        self.assertEqual(relatorio.returncode, 0, relatorio.stderr)
+        linhas = csv.DictReader(relatorio.stdout.splitlines(), delimiter=";")
+        self.assertEqual([linha["local"] for linha in linhas], ["Ponto A", "Ponto B"])
+        erro = cli(data, "--contagem-por-tipo", "--tipo-barreira", " ", "--tipo-barreira", "rampa")
+        self.assertEqual((erro.returncode, erro.stdout), (2, ""))

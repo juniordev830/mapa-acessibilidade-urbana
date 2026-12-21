@@ -197,8 +197,8 @@ def main():
                         help="Omitir links de mapas sem exigir origem, destino ou paradas")
     parser.add_argument("--impeditivas", action="store_true",
                         help="No CSV ou na contagem por tipo, incluir apenas observações impeditivas")
-    parser.add_argument("--tipo-barreira", metavar="TIPO",
-                        help="No CSV ou na contagem por tipo, incluir apenas o tipo informado")
+    parser.add_argument("--tipo-barreira", action="append", metavar="TIPO",
+                        help="No CSV ou na contagem por tipo, incluir os tipos informados (repetível)")
     # These prefixes already selected --sem-links before --sem-nomes existed.
     parser.add_argument("--s", "--se", "--sem", "--sem-", dest="sem_links",
                         action="store_true", help=argparse.SUPPRESS)
@@ -214,8 +214,7 @@ def main():
         parser.error("--tipo-barreira requer --csv ou --contagem-por-tipo.")
 
     try:
-        tipo_barreira = (_chave_texto(texto(args.tipo_barreira))
-                         if args.tipo_barreira is not None else None)
+        tipos_barreira = {_chave_texto(texto(tipo)) for tipo in (args.tipo_barreira or ())}
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
         with entrada as source:
             raw = source.read(MAX_JSON_BYTES + 1)
@@ -239,11 +238,11 @@ def main():
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv:
-        if tipo_barreira is not None:
+        if tipos_barreira:
             percursos = []
             for percurso in result["percursos"]:
                 barreiras = [barreira for barreira in percurso["barreiras"]
-                             if _chave_texto(barreira["tipo"]) == tipo_barreira]
+                             if _chave_texto(barreira["tipo"]) in tipos_barreira]
                 if barreiras:
                     percursos.append({**percurso, "barreiras": barreiras})
             result = {**result, "percursos": percursos}
@@ -259,8 +258,8 @@ def main():
             if args.impeditivas:
                 saida = {tipo: {"total": item["impeditivas"], "impeditivas": item["impeditivas"]}
                          for tipo, item in saida.items() if item["impeditivas"]}
-            if tipo_barreira is not None:
-                saida = {tipo_barreira: saida[tipo_barreira]} if tipo_barreira in saida else {}
+            if tipos_barreira:
+                saida = {tipo: item for tipo, item in saida.items() if tipo in tipos_barreira}
         elif args.totais:
             saida = resumir_totais(result)
         else:
