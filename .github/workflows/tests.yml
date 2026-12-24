@@ -16,3 +16,5 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m unittest discover -v
+      - run: python -m compileall -q app.py relatorio_csv.py gerar_pacote.py benchmark.py
+      - run: python benchmark.py

@@ -72,11 +72,11 @@ sem mapas. Entradas rejeitadas retornam código 2, sem saída JSON.
 
 ## Google Maps
 
-Os links seguem a documentação de [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) e abrem o app ou site sem chave. Confira no Maps a rota oferecida, a cobertura de transporte e as condições do momento. Os valores numéricos no arquivo de exemplo são demonstrações.
+Os links seguem a documentação de [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) e abrem o app ou site sem chave. Confira no Maps a rota oferecida, a cobertura de transporte e as condições do momento. Todos os locais e observações no arquivo de exemplo são fictícios; não abra esses links como se fossem referências reais.
 
 ## Estado do projeto
 
-Versão inicial funcional por linha de comando, sem interface web. Usa apenas a biblioteca padrão do Python. Os testes executam os exemplos e verificam as regras do projeto.
+Versão local 1.0.0 por linha de comando, sem interface web. Usa apenas a biblioteca padrão do Python. Os testes executam os exemplos e verificam as regras do projeto.
 
 ## Exportação para planilha
 
@@ -104,7 +104,7 @@ cat exemplo.json | python app.py -
 
 Uma consulta admite até 30 percursos, cada um com até 200 barreiras cadastradas. Os nomes de percursos devem ser únicos sem distinção de maiúsculas/minúsculas; quando nenhum percurso é informado, o resultado não declara uma opção mais acessível.
 
-Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Conteúdos maiores são rejeitados antes do processamento dos percursos e barreiras. Caminhos de entrada devem apontar para arquivos regulares; para receber fluxos, utilize explicitamente `-` (stdin). Diagnósticos de leitura e de duplicidade não exibem caminhos, chaves arbitrárias ou nomes de percursos.
+Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Conteúdos maiores são rejeitados antes do processamento dos percursos e barreiras. Caminhos de entrada devem apontar para arquivos regulares; para receber fluxos, utilize explicitamente `-` (stdin). Diagnósticos de leitura e de duplicidade não exibem caminhos, chaves arbitrárias ou nomes de percursos. Argumentos desconhecidos não reproduzem valores privados. Rótulos com controles C0/C1 ou DEL são recusados antes de produzir qualquer relatório.
 
 
 ## Novo recurso
@@ -167,3 +167,7 @@ Os totais não mudam. O resultado não inclui origem, destino, paradas,
 locais das barreiras ou links de mapas. As contagens e a ordem ainda
 podem permitir reconhecer um percurso: o modo não garante anonimato
 nem indica que um percurso é acessível.
+
+## Distribuição e desempenho
+
+Use `python app.py --version` e consulte o [guia de distribuição](docs/DISTRIBUICAO.md) para construir um ZIP reproduzível com licença [MIT](LICENSE), testar a CLI extraída e reverter sem alterar as entradas. O benchmark usa somente dados fictícios; execute `python benchmark.py`.

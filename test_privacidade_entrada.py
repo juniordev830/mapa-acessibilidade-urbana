@@ -58,3 +58,27 @@ class EntradaPrivadaTest(unittest.TestCase):
                         self.assertEqual(json.loads(out.stdout)["total_percursos"], 0)
                     else:
                         self.assertFalse(out.stdout)
+
+class ParserPrivacyTest(unittest.TestCase):
+    def test_invalid_arguments_never_reprint_private_values(self):
+        for args in (["-", "--endereco=SEGREDO_FICTICIO"], ["-", "SEGREDO_FICTICIO"],
+                     ["-", "--tipo-barreira=SEGREDO_FICTICIO", "--csv", "--totais"]):
+            with self.subTest(args=args):
+                out = subprocess.run([sys.executable, str(Path(__file__).with_name("app.py")), *args],
+                                     input=b'{"percursos":[]}', capture_output=True, timeout=5)
+                self.assertEqual((out.returncode, out.stdout), (2, b""))
+                self.assertNotIn(b"SEGREDO_FICTICIO", out.stderr)
+
+    def test_control_characters_rejected_before_output(self):
+        for control in ("\x00", "\x1b", "\x7f", "\x85", "\r", "\n", "\t"):
+            for field in ("nome", "local", "tipo"):
+                with self.subTest(control=repr(control), field=field):
+                    bar = dict(local="Local fictício", tipo="Degrau", impeditiva=True)
+                    percurso = dict(nome="Trecho", barreiras=[bar])
+                    target = percurso if field == "nome" else bar
+                    target[field] = "DADO_FICTICIO" + control + "RESERVADO"
+                    raw = json.dumps({"percursos": [percurso]}).encode()
+                    out = subprocess.run([sys.executable, str(APP), "-", "--sem-links", "--csv"],
+                                         input=raw, capture_output=True, timeout=5)
+                    self.assertEqual((out.returncode, out.stdout), (2, b""))
+                    self.assertNotIn(b"DADO_FICTICIO", out.stderr)
