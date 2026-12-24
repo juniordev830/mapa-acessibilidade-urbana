@@ -76,11 +76,11 @@ def run(data, *, incluir_links=True, incluir_diagnostico=False):
         origem, destino = texto(data["origem"]), texto(data["destino"])
     percursos = []
     nomes = set()
-    for item in registros:
+    for posicao, item in enumerate(registros, 1):
         nome = texto(item["nome"])
         chave = _chave_texto(nome)
         if chave in nomes:
-            raise ValueError(f"Percurso repetido: {nome}.")
+            raise ValueError(f"Percurso repetido na posição {posicao}.")
         nomes.add(chave)
         barreiras_registradas = item.get("barreiras")
         if not isinstance(barreiras_registradas, list) or len(barreiras_registradas) > 200 or any(
@@ -129,19 +129,32 @@ def run(data, *, incluir_links=True, incluir_diagnostico=False):
 
 import argparse
 from contextlib import nullcontext
+import os
+import stat
 import sys
 from relatorio_csv import escrever_csv
 import json
-from pathlib import Path
 
 MAX_JSON_BYTES = 1_000_000
+
+
+def abrir_arquivo_regular(caminho):
+    # O_NONBLOCK evita esperar por um produtor quando o caminho aponta para FIFO.
+    fd = os.open(caminho, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0))
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError("Informe um arquivo regular ou use - para a entrada padrão.")
+        return os.fdopen(fd, "rb")
+    except BaseException:
+        os.close(fd)
+        raise
 
 
 def objeto_sem_campos_repetidos(pares):
     objeto = {}
     for chave, valor in pares:
         if chave in objeto:
-            raise ValueError(f"Campo JSON repetido: {chave!r}.")
+            raise ValueError("Campo JSON repetido.")
         objeto[chave] = valor
     return objeto
 
@@ -215,7 +228,7 @@ def main():
 
     try:
         tipos_barreira = {_chave_texto(texto(tipo)) for tipo in (args.tipo_barreira or ())}
-        entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
+        entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else abrir_arquivo_regular(args.entrada)
         with entrada as source:
             raw = source.read(MAX_JSON_BYTES + 1)
         if len(raw) > MAX_JSON_BYTES:
@@ -233,7 +246,11 @@ def main():
         )
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
-    except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
+    except OSError:
+        parser.exit(2, "Não foi possível ler o arquivo JSON.\n")
+    except UnicodeError:
+        parser.exit(2, "Codificação JSON inválida.\n")
+    except (KeyError, TypeError, ValueError) as exc:
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
