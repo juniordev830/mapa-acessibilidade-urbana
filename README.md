@@ -14,7 +14,7 @@ A ordenação usa barreiras registradas em vistoria. O programa não certifica a
 flowchart TD
   subgraph APP["Componentes do projeto"]
     I("Vistoria fictícia<br/>exemplo.json")
-    C("Leitura e seleção de saída<br/>app.py · main")
+    C("Leitura limitada e CLI<br/>app.py · main")
     R("Validação e ordenação<br/>app.py · run")
     L("Links opcionais para mapas<br/>app.py · rota e busca")
     S("Resumo e totais em JSON<br/>app.py")
@@ -22,12 +22,13 @@ flowchart TD
     I -->|"fornece a vistoria"| C
     C -->|"valida e classifica percursos"| R
     R -->|"monta links quando permitido"| L
-    C -->|"resume sem links"| S
-    C -->|"exporta as linhas do relatório"| E
+    R -->|"fornece totais e resumo"| S
+    R -->|"fornece linhas do relatório"| E
   end
   classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440;
   class I,C,R,L,S,E card;
   style APP fill:#e4e8fb,stroke:#9b8cba,color:#232642;
+  linkStyle default stroke:#51466e,stroke-width:2px;
 ```
 
 Código e dados: [`exemplo.json`](exemplo.json) · [`app.py`](app.py) · [`relatorio_csv.py`](relatorio_csv.py).
@@ -103,7 +104,7 @@ cat exemplo.json | python app.py -
 
 Uma consulta admite até 30 percursos, cada um com até 200 barreiras cadastradas. Os nomes de percursos devem ser únicos sem distinção de maiúsculas/minúsculas; quando nenhum percurso é informado, o resultado não declara uma opção mais acessível.
 
-Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Conteúdos maiores são rejeitados antes do processamento dos percursos e barreiras.
+Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Conteúdos maiores são rejeitados antes do processamento dos percursos e barreiras. Caminhos de entrada devem apontar para arquivos regulares; para receber fluxos, utilize explicitamente `-` (stdin). Diagnósticos de leitura e de duplicidade não exibem caminhos, chaves arbitrárias ou nomes de percursos.
 
 
 ## Novo recurso
