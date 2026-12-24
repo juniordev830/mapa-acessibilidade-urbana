@@ -9,6 +9,8 @@ def texto(value):
         raise ValueError("Use texto não vazio.")
     if search(r"[\ud800-\udfff]", value):
         raise ValueError("O texto contém um caractere Unicode incompleto.")
+    if search(r"[\x00-\x1f\x7f-\x9f]", value):
+        raise ValueError("O texto contém caractere de controle inválido.")
     return value.strip()
 
 
@@ -136,6 +138,15 @@ from relatorio_csv import escrever_csv
 import json
 
 MAX_JSON_BYTES = 1_000_000
+VERSION = "1.0.0"
+
+
+class ParserPrivado(argparse.ArgumentParser):
+    def error(self, message):
+        # argparse inclui argumentos livres em alguns diagnósticos.
+        if message.startswith(("unrecognized arguments:", "ambiguous option:")):
+            message = "Argumentos inválidos. Consulte --help."
+        super().error(message)
 
 
 def abrir_arquivo_regular(caminho):
@@ -193,7 +204,8 @@ def resumir_percursos(relatorio, *, sem_nomes=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ParserPrivado(description=__doc__)
+    parser.add_argument("--version", action="version", version=VERSION)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--validar", action="store_true",

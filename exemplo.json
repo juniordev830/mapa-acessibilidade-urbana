@@ -1,15 +1,15 @@
 {
-  "origem": "Praça Pedro Velho, Natal, RN",
-  "destino": "Praça Sete de Setembro, Natal, RN",
+  "origem": "Praça Fictícia A",
+  "destino": "Praça Fictícia B",
   "percursos": [
     {
       "nome": "Trecho A",
       "paradas": [
-        "Avenida Deodoro da Fonseca, Natal, RN"
+        "Avenida Fictícia C"
       ],
       "barreiras": [
         {
-          "local": "Avenida Deodoro da Fonseca, Natal, RN",
+          "local": "Avenida Fictícia C",
           "tipo": "rampa interrompida",
           "impeditiva": true
         }
@@ -18,7 +18,7 @@
     {
       "nome": "Trecho B",
       "paradas": [
-        "Praça André de Albuquerque, Natal, RN"
+        "Praça Fictícia D"
       ],
       "barreiras": []
     }
